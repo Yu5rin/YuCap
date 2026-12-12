@@ -3,6 +3,12 @@
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、
 バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [1.19.3] - 2026-12-12
+
+### 追加
+- プロファイルを追加・変更・削除したとき、その時点の設定を `%APPDATA%\YuCap\backups` に日時つきで残すようにしました（新しいものから 10 個）
+- 設定ファイルが消えたときは、控えから自動で読み戻します。設定を初期状態に戻したいときは、YuCap を終了して `%APPDATA%\YuCap` フォルダーごと削除してください
+
 ## [1.19.2] - 2026-12-12
 
 ### 変更
