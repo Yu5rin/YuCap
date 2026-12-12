@@ -48,7 +48,7 @@ public sealed partial class MainForm
 
     private static ToolStripMenuItem TopMenu(string id, string text) => new(text) { Name = id };
 
-    /// <summary>The menus of the menu bar, in order. The right-click menu carries all of them except プロファイル (which it has at the top).</summary>
+    /// <summary>The menus of the menu bar, in order. The right-click menu carries all of them except プロファイル (which it has in its upper part).</summary>
     private ToolStripMenuItem[] BuildBarMenus(bool forContext) => forContext
         ? new[] { BuildFileMenu(), BuildDeviceMenu(), BuildVideoMenu(), BuildAudioMenu(), BuildViewMenu(), BuildWindowMenu(), BuildOptionsMenu(), BuildHelpMenu() }
         : new[] { BuildFileMenu(), BuildDeviceMenu(), BuildVideoMenu(), BuildAudioMenu(), BuildViewMenu(), BuildWindowMenu(), BuildProfilesMenu(), BuildOptionsMenu(), BuildHelpMenu() };
@@ -75,6 +75,9 @@ public sealed partial class MainForm
 
     private ToolStripMenuItem MakeSnapshotSaveItem() =>
         new(L.T("スナップショットを保存"), null, (_, _) => SaveSnapshot()) { Name = "snapsave", ShortcutKeyDisplayString = "Ctrl+S" };
+
+    private ToolStripMenuItem MakeTopmostItem() => _miTopmost =
+        new ToolStripMenuItem(L.T("常に手前に表示"), null, (_, _) => ToggleAlwaysOnTop()) { Name = "topmost", ShortcutKeyDisplayString = "Ctrl+T" };
 
     // The shortcut text follows the user's binding (UpdateChecks), since it can be changed in ホットキーの設定.
     private ToolStripMenuItem MakePipItem() => _miPip =
@@ -455,11 +458,10 @@ public sealed partial class MainForm
         window.DropDownOpening += (_, _) => UpdateChecks();
         _miLockAspect = new ToolStripMenuItem(L.T("ウィンドウの縦横比を映像に合わせる"), null, (_, _) => ToggleLockAspect());
         _miBorderless = new ToolStripMenuItem(L.T("ウィンドウ枠を隠す"), null, (_, _) => ToggleBorderless()) { ShortcutKeyDisplayString = "Ctrl+B" };
-        _miTopmost = new ToolStripMenuItem(L.T("常に手前に表示"), null, (_, _) => ToggleAlwaysOnTop()) { ShortcutKeyDisplayString = "Ctrl+T" };
         window.DropDownItems.Add(BuildSizeSubmenu());
         window.DropDownItems.Add(_miLockAspect);
         window.DropDownItems.Add(_miBorderless);
-        window.DropDownItems.Add(_miTopmost);
+        window.DropDownItems.Add(MakeTopmostItem());
         window.DropDownItems.Add(new ToolStripSeparator());
         window.DropDownItems.Add(MakePipItem());
         window.DropDownItems.Add(BuildPipSettingsSubmenu());
@@ -606,22 +608,24 @@ public sealed partial class MainForm
         if (IsHandleCreated) BeginInvoke(new Action(old.Dispose));   // not while one of its own handlers may still be running
         else old.Dispose();
 
-        // At the top, what is switched while playing (each also in its menu below, with the same id); then the menu bar's
-        // menus in the same order and with the same contents, so the full set is reachable with the bar hidden or in fullscreen.
+        // Three groups, most used first: what is switched with one click while playing; then the submenus used often; then
+        // the menu bar's menus in the same order and with the same contents, so the full set is reachable with the bar hidden
+        // or in fullscreen. Everything above is also in its menu below, with the same id.
         _ctx.Items.Add(MakeFullscreenItem());
+        _ctx.Items.Add(MakeTopmostItem());
+        _ctx.Items.Add(MakePipItem());
         _ctx.Items.Add(MakeFreezeItem());
         _ctx.Items.Add(MakeMuteItem());
         _ctx.Items.Add(MakeSnapshotSaveItem());
         _ctx.Items.Add(new ToolStripSeparator());
-        _ctx.Items.Add(BuildStyleSubmenu());
-        _ctx.Items.Add(BuildQualitySubmenu());
-        _ctx.Items.Add(BuildTrainSubmenu());
         _cmiProfiles = Refilled(new ToolStripMenuItem(L.T("プロファイル")) { Name = IdProfiles });
         _cmiProfiles.DropDownOpening += (_, _) => UpdateProfileMenu();
         UpdateProfileMenu();
         _ctx.Items.Add(_cmiProfiles);
+        _ctx.Items.Add(BuildStyleSubmenu());
+        _ctx.Items.Add(BuildQualitySubmenu());
+        _ctx.Items.Add(BuildTrainSubmenu());
         _ctx.Items.Add(BuildInfoModeSubmenu());
-        _ctx.Items.Add(MakePipItem());
         _ctx.Items.Add(new ToolStripSeparator());
         foreach (ToolStripMenuItem sub in BuildBarMenus(forContext: true))
         {
