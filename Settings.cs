@@ -439,11 +439,14 @@ public static class SettingsStore
     private static AppSettings? RestoreFromCopies()
     {
         AppSettings? previous = ReadCopy(BackupPath);
-        AppSettings? latest = Generations().Select(g => ReadCopy(g.File)).FirstOrDefault(s => s != null);
+        (AppSettings? latest, string? latestFile) = Generations().Select(g => (Settings: ReadCopy(g.File), File: (string?)g.File))
+            .FirstOrDefault(g => g.Settings != null);
         AppSettings? s = previous ?? latest;
         if (s == null) return null;
 
-        if (previous != null && latest != null)
+        // The copy is written after the save it belongs to, so it is normally not older than the .bak. An older one means
+        // the copies could not be written for a while: then the .bak knows the profiles better.
+        if (previous != null && latest != null && File.GetLastWriteTimeUtc(latestFile!) >= File.GetLastWriteTimeUtc(BackupPath))
         {
             previous.Profiles = latest.Profiles;
             previous.ActiveProfile = previous.Profiles.Any(p => p.Name == previous.ActiveProfile)

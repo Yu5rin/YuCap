@@ -23,7 +23,7 @@ internal static class SingleInstance
     public const int WmCopyData = 0x004A;
 
     /// <summary>Marks the main window so the second instance can find it.</summary>
-    public const string WindowMarker = "YuCap.MainWindow.6E1B4C";
+    public static readonly string WindowMarker = "YuCap.MainWindow.6E1B4C" + AppPaths.InstanceSuffix;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct CopyDataStruct
