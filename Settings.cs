@@ -345,9 +345,13 @@ public sealed class AppSettings
 
 public static class SettingsStore
 {
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "YuCap", "settings.json");
+    internal static string FilePath => Path.Combine(AppPaths.DataDir, "settings.json");
+
+    /// <summary>Dated copies of settings.json, one for each change to the profiles. They survive the loss of
+    /// settings.json and its .bak; <see cref="Load"/> falls back to the newest usable one.</summary>
+    private static string GenerationDir => Path.Combine(AppPaths.DataDir, "backups");
+
+    private const int KeepGenerations = 10;
 
     /// <summary>
     /// True when the last <see cref="Load"/> found a settings.json that exists but
@@ -381,9 +385,9 @@ public static class SettingsStore
             {
                 if (!File.Exists(path))
                 {
-                    // First run — not a failure.
+                    // A first run, or the file was deleted: then the copies bring it back.
                     LastLoadFailed = false;
-                    return Fresh();
+                    return RestoreFromCopies() ?? Fresh();
                 }
                 text = File.ReadAllText(path);
                 break;
@@ -391,7 +395,7 @@ public static class SettingsStore
             catch (FileNotFoundException)
             {
                 LastLoadFailed = false;
-                return Fresh();
+                return RestoreFromCopies() ?? Fresh();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -419,20 +423,80 @@ public static class SettingsStore
         // silently discarding it, so the user has something to hand us if they notice lost settings.
         PreserveBadFile(path, why);
 
-        // The previous save is kept as settings.json.bak: usually only one change older than the broken file.
-        try
+        if (RestoreFromCopies() is { } restored)
         {
-            if (File.Exists(BackupPath) && TryParse(File.ReadAllText(BackupPath), out AppSettings? fromBackup, out string? bakWhy))
-            {
-                Log.Info("settings: restored the previous version from " + BackupPath);
-                LastLoadFailed = false;
-                return fromBackup!;
-            }
+            LastLoadFailed = false;
+            return restored;
         }
-        catch (Exception ex) { Log.Info("settings: backup unreadable - " + ex.Message.Split('\n')[0]); }
 
         LastLoadFailed = true;
         return Fresh();
+    }
+
+    /// <summary>settings.json.bak (the previous save, usually only one change older), else the newest dated copy
+    /// that parses; null when there is none.</summary>
+    private static AppSettings? RestoreFromCopies()
+    {
+        var candidates = new List<string> { BackupPath };
+        candidates.AddRange(Generations());
+        foreach (string file in candidates)
+        {
+            try
+            {
+                if (!File.Exists(file) || !TryParse(File.ReadAllText(file), out AppSettings? s, out _)) continue;
+                // A staged update recorded in an old copy says nothing about what is on disk now.
+                s!.StagedUpdateVersion = null;
+                s.StagedUpdateSha256 = null;
+                Log.Info("settings: restored from " + file);
+                return s;
+            }
+            catch (Exception ex) { Log.Info($"settings: copy unreadable {file} - {ex.Message.Split('\n')[0]}"); }
+        }
+        return null;
+    }
+
+    /// <summary>The dated copies, newest first.</summary>
+    private static List<string> Generations()
+    {
+        try
+        {
+            if (!Directory.Exists(GenerationDir)) return new List<string>();
+            return Directory.GetFiles(GenerationDir, "settings-*.json")
+                .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal).ToList();
+        }
+        catch (Exception ex)
+        {
+            Log.Info("settings: copies unreadable - " + ex.Message.Split('\n')[0]);
+            return new List<string>();
+        }
+    }
+
+    /// <summary>What makes two sets of profiles different to the user: names, order and values. The learned input
+    /// signature and the selected profile change by themselves while playing and would push the older copies out.</summary>
+    private static string ProfileFingerprint(AppSettings s) => JsonSerializer.Serialize(s.Profiles.Select(p =>
+    {
+        VideoProfile c = p.Clone(p.Name);
+        c.Signature = null;
+        return c;
+    }));
+
+    /// <summary>After a save: keep a dated copy when the profiles differ from the newest copy. Settings without
+    /// profiles are not copied, so deleting (or losing) all of them leaves the older copies alone.</summary>
+    private static void KeepGeneration(AppSettings settings, byte[] data)
+    {
+        try
+        {
+            if (settings.Profiles.Count == 0) return;
+            List<string> copies = Generations();
+            if (copies.Count > 0 && TryParse(File.ReadAllText(copies[0]), out AppSettings? last, out _)
+                && ProfileFingerprint(last!) == ProfileFingerprint(settings)) return;
+
+            Directory.CreateDirectory(GenerationDir);
+            string file = Path.Combine(GenerationDir, $"settings-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
+            File.WriteAllBytes(file, data);
+            foreach (string old in Generations().Skip(KeepGenerations)) File.Delete(old);
+        }
+        catch (Exception ex) { Log.Info("settings: could not keep a copy - " + ex.Message.Split('\n')[0]); }
     }
 
     private static bool TryParse(string text, out AppSettings? settings, out string? why)
@@ -511,6 +575,7 @@ public static class SettingsStore
                 File.Replace(tmp, path, BackupPath, ignoreMetadataErrors: true);
             else
                 File.Move(tmp, path);
+            KeepGeneration(settings, data);
         }
         catch (Exception ex)
         {

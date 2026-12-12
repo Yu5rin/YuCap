@@ -232,8 +232,7 @@ internal static class Updater
     /// <summary>Folder the downloaded build is staged in before being applied.
     /// Under LocalAppData rather than %TEMP%: cleanup tools can empty %TEMP%
     /// between the download and the exit that applies it.</summary>
-    private static string StagingDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YuCap", "update");
+    private static string StagingDir => Path.Combine(AppPaths.LocalDir, "update");
 
     private static string StagedPath(string version) => Path.Combine(StagingDir, $"YuCap-{version}.exe");
 

@@ -35,8 +35,7 @@ internal static class TestModeGuard
     /// <summary>True when this start restored settings left behind by an interrupted test.</summary>
     public static bool Recovered;
 
-    private static string MarkerPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuCap", "test-in-progress.json");
+    private static string MarkerPath => Path.Combine(AppPaths.DataDir, "test-in-progress.json");
 
     public static string ReportRoot => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "YuCap", "テストレポート");
@@ -81,7 +80,7 @@ internal static class TestModeGuard
     {
         try
         {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuCap", "settings.json");
+            string path = SettingsStore.FilePath;
             if (!File.Exists(path)) return;
             AppSettings? disk = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path));
             if (disk == null) return;

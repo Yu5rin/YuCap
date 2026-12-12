@@ -52,6 +52,10 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 
 ## 映像経路を触ったら必ず回帰テストを実行する
 
+**YuCap を起動するテスト（`--selftest`・`--dump-menus`・起動フックなど）は、必ず環境変数 `YUCAP_DATA_DIR` に
+使い捨てのフォルダーを指定してから実行する。** 指定しないと利用者の本物の設定を読み書きする
+（プロファイルが消えた事故がある）。`%APPDATA%\YuCap` のファイルは削除・書き換えしない。
+
 ```bash
 YuCap.exe --selftest <出力パス>
 ```

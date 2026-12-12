@@ -586,7 +586,7 @@ internal static partial class Program
     {
         try
         {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuCap", "settings.json");
+            string path = SettingsStore.FilePath;
             if (!File.Exists(path)) return string.Empty;
             using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
             return doc.RootElement.TryGetProperty("Language", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.String
@@ -798,8 +798,7 @@ internal static partial class Program
         Log.Info($"CRASH {ex.GetType().Name}: {ex.Message}");
         try
         {
-            string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuCap");
+            string dir = AppPaths.DataDir;
             Directory.CreateDirectory(dir);
             string logPath = Path.Combine(dir, "error.log");
 

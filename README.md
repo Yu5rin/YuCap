@@ -19,6 +19,9 @@ NV12/P010 をネイティブに扱えるため、DirectShow では届かなか�
 [Releases](https://github.com/Yu5rin/YuCap/releases/latest) から `YuCap.exe` をダウンロードして任意の場所に置くだけです（インストーラ不要）。
 設定は `%APPDATA%\YuCap\settings.json` に保存されます（1 つ前の内容を `settings.json.bak` として残します。
 設定ファイルが壊れていたときは、壊れたファイルを `settings.bad-（日時）.json` として残し、`.bak` から読み直します）。
+プロファイルを追加・変更したときは、その時点の設定を `%APPDATA%\YuCap\backups` にも日時つきで残します（新しいものから 10 個）。
+設定ファイルが消えた、または `.bak` も読めないときは、ここから自動で読み戻します。
+設定を初期状態に戻したいときは、YuCap を終了して `%APPDATA%\YuCap` フォルダーごと削除してください。
 起動時に設定ファイルを読めなかったとき（ほかのアプリが開いたままにしているなど）は既定の設定で起動し、
 その回は設定ファイルを書き換えません。
 
@@ -345,6 +348,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 | `AudioRender.cs` | 自前の WASAPI 出力ループ（IAudioClient3 の低遅延共有ストリーム、出力側のたまりを 2 周期ぶんに保つ） |
 | `VideoBox.cs` | プレビューの描画先ホストウィンドウ |
 | `OsdOverlay.cs` | 映像上のOSD表示 |
+| `AppPaths.cs` | 設定・ログを置くフォルダー（`YUCAP_DATA_DIR` で変更） |
 | `Settings.cs` / `Strings.cs` | 設定の永続化 / UI文字列（日英） |
 | `Updater.cs` / `MainForm.Update.cs` | 更新確認・ダウンロード・SHA256検証・実行ファイルの自己置換 / 更新の通知・確認の画面と適用の流れ |
 | `MainForm.Snapshot.cs` / `MainForm.Gallery.cs` / `SnapshotGallery.cs` / `ThumbGrid.cs` | スナップショットの保存・連写・バージョン情報 / スナップショット一覧（フォルダーの監視・サムネイルの表示） |
@@ -445,6 +449,9 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 
 問題が起きた場合は `%APPDATA%\YuCap\yucap.log`（動作ログ）と `error.log`（クラッシュ）を確認してください。
 UIスレッドが固まった場合も、別スレッドの監視により `*** UI THREAD STUCK` として記録されます。
+
+開発中の確認で YuCap を動かすときは、環境変数 `YUCAP_DATA_DIR` に使い捨てのフォルダーを指定してください。
+設定・ログ・控えがすべてそのフォルダーに作られ、`%APPDATA%\YuCap` には触れません。
 
 ## ライセンス
 

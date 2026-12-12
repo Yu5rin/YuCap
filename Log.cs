@@ -22,13 +22,13 @@ internal static class Log
     {
         try
         {
-            string dir = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YuCap");
+            string dir = AppPaths.DataDir;
             Directory.CreateDirectory(dir);
             _path = System.IO.Path.Combine(dir, "yucap.log");
         }
         catch { _path = null; }
         Info($"==== YuCap start v{System.Windows.Forms.Application.ProductVersion} ====");
+        if (AppPaths.Override != null) Info($"data folder ({AppPaths.OverrideVariable}): {AppPaths.DataDir}");
     }
 
     /// <summary>Move a log over 2 MB to yucap.old.log. Called only by the process that holds the single-instance mutex.
