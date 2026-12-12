@@ -5,7 +5,7 @@ using System.Threading;
 namespace YuCap;
 
 /// <summary>
-/// Lightweight always-on diagnostic log at %APPDATA%\YuCap\yucap.log.
+/// Lightweight always-on diagnostic log at %APPDATA%\YuCap\yucap.log (see <see cref="AppPaths"/>).
 /// Write-through (append per line) so when the app hangs or dies, the last
 /// line shows the operation that was in flight. Rotates to yucap.old.log at 2MB.
 /// </summary>

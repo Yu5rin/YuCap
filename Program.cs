@@ -39,6 +39,7 @@ internal static partial class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (AppPaths.OverrideInvalid) { Environment.ExitCode = 2; return; }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -439,7 +440,7 @@ internal static partial class Program
         // open it (or steal it), so allow one instance at a time. Rather than
         // just refusing, bring the existing window forward: launching an app and
         // getting only an error box reads as "it didn't start".
-        using var single = new System.Threading.Mutex(true, @"Local\YuCap.SingleInstance", out bool first);
+        using var single = new System.Threading.Mutex(true, @"Local\YuCap.SingleInstance" + AppPaths.InstanceSuffix, out bool first);
         if (!first)
         {
             Log.Info("second instance — activating the existing window");
