@@ -242,7 +242,7 @@ internal static class L
         ["音声を {0}ms 早める"] = "Advance audio by {0}ms",
         ["映像の動きと音が合う位置にしてください。手をたたく動画などで合わせると分かりやすいです。"] =
             "Set it where the motion on screen and the sound line up. A video of hands clapping makes it easy to judge.",
-        ["音声を早める補正は Direct3D 描画のときに使えます。標準の描画では 0 として扱います。"] =
+        ["音声を早める補正は Direct3D 描画のときに使えます。互換描画では 0 として扱います。"] =
             "Playing the audio earlier needs Direct3D rendering. With the standard renderer this is treated as 0.",
         ["入力 {0:0}fps / 表示 {1:0}fps / 欠落 {2}"] = "In {0:0}fps / shown {1:0}fps / dropped {2}",
         ["ウィンドウの縦横比を映像に合わせる"] = "Lock window to video aspect ratio",
@@ -377,6 +377,7 @@ internal static class L
         ["接続しています: {0}"] = "Connecting: {0}",
         ["映像を準備しています…"] = "Preparing the video…",
         ["映像を準備中です"] = "The video is getting ready",
+        ["優先デバイスを自動にしました"] = "Preferred device set to automatic",
         ["優先デバイス: {0}"] = "Preferred device: {0}",
         ["優先デバイスを「{0}」に設定しました"] = "Preferred device set to \"{0}\"",
         ["キャプチャデバイスを接続すると自動的に表示されます"] =
@@ -461,8 +462,8 @@ internal static class L
         ["開始"] = "Start",
         ["優先デバイスの設定"] = "Preferred device",
         ["キーワード:"] = "Keyword:",
-        ["機器名の一部を入れると、起動時にその機器を選びます。\n空欄なら自動で選びます。"] =
-            "Enter part of your device's name to have it\nselected at startup. Leave blank for automatic.",
+        ["機器名の一部を入れると、起動時にその機器を選びます。\n空欄なら、最後に選んだ機器か、見つかった機器を使います。"] =
+            "Enter part of your device's name to have it\nselected at startup. Leave blank to use the\nlast picked device, or one that is found.",
         ["Esc で戻る・右クリックでメニュー"] = "Esc to exit fullscreen, right-click for the menu",
         ["バージョン情報"] = "About YuCap",
         ["バージョン {0}"] = "Version {0}",
@@ -933,7 +934,7 @@ internal static class L
         ["プロファイル「{0}」を現在の設定で上書きしますか？"] = "Overwrite the profile \"{0}\" with the current settings?",
         ["使用中のプロファイルがないため使えません。上の一覧から選ぶと使えます。"] = "No profile is in use. Choose one from the list above first.",
         ["Ctrl を押しながらホイールでも変えられます。ズーム中は映像をドラッグして見る位置を動かせます。"] = "You can also hold Ctrl and turn the wheel. While zoomed in, drag the picture to move the view.",
-        ["Direct3D 描画に切り替える（グレーの項目が使えます）"] = "Switch to Direct3D rendering (enables the grayed-out items)",
+        ["Direct3D 描画に切り替える（高画質・補間・HDR が使えます）"] = "Switch to Direct3D rendering (enables upscaling, interpolation and HDR)",
         ["Q を押している間（クリックなら 2 秒間）、標準の拡大で表示して違いを見比べます。"] = "While Q is held (or for 2 seconds after a click), shows standard scaling so you can see the difference.",
         ["Windows の標準の仕組みで表示します。Direct3D 描画がうまく動かないときに使います。拡大の画質などの機能は使えません。"] = "Shows the picture through Windows' built-in path. Use it when Direct3D rendering does not work; upscaling quality and the other Direct3D features are not available.",
         ["「入力レベルを最大にする」で変えたあと、同じ音声デバイスを使っているときに使えます"] = "Available after \"Maximize input level\", while the same audio device is in use",

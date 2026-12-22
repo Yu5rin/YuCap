@@ -68,7 +68,7 @@ public sealed partial class MainForm
         new ToolStripMenuItem(L.T("全画面表示"), null, (_, _) => ToggleFullscreen()) { Name = "fullscreen", ShortcutKeyDisplayString = "F11" };
 
     private ToolStripMenuItem MakeD3dSwitchItem() => _miD3dSwitch =
-        new ToolStripMenuItem(L.T("Direct3D 描画に切り替える（グレーの項目が使えます）"), null, (_, _) => SwitchRenderer("d3d"))
+        new ToolStripMenuItem(L.T("Direct3D 描画に切り替える（高画質・補間・HDR が使えます）"), null, (_, _) => SwitchRenderer("d3d"))
         {
             Name = "d3dswitch",
             ToolTipText = L.T("今は互換描画のため、グレーの項目は使えません。Direct3D 描画に切り替えると、高画質の拡大・フレーム補間・HDR などが使えるようになります。"),

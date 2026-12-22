@@ -2532,7 +2532,7 @@ public sealed partial class MainForm : Form, IMessageFilter
         var txt = new TextBox { Text = isDefault ? string.Empty : _settings.DeviceKeyword };
         var grid = Ui.Grid()
             .AddRow(Ui.Caption(L.T("キーワード:")), txt)
-            .AddSpan(Ui.Hint(L.T("機器名の一部を入れると、起動時にその機器を選びます。\n空欄なら自動で選びます。")), underField: false);
+            .AddSpan(Ui.Hint(L.T("機器名の一部を入れると、起動時にその機器を選びます。\n空欄なら、最後に選んだ機器か、見つかった機器を使います。")), underField: false);
         Ui.FrameOkCancel(dlg, grid);
         dlg.InitialFocus = txt;
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -2565,7 +2565,8 @@ public sealed partial class MainForm : Form, IMessageFilter
             switched = true;
         }
 
-        ShowOsd(switched
+        ShowOsd(IsDefaultKeyword(keyword) ? L.T("優先デバイスを自動にしました")
+            : switched
             ? L.F("優先デバイス: {0}", keyword)
             : L.F("優先デバイスを「{0}」に設定しました", keyword), OsdLongMilliseconds);
     }
@@ -3014,7 +3015,7 @@ public sealed partial class MainForm : Form, IMessageFilter
         var chkAuto = Ui.Check(L.T("自動で合わせる"), autoBefore);
         chkAuto.Enabled = _video.SupportsVideoDelay || autoBefore;
         var autoHint = Ui.Hint(L.T("映像と音の遅れの差を測り、少しずつ自動で合わせ続けます。テレビやスピーカーの中の遅れは測れないので、下の微調整で足してください。")
-            + (_video.SupportsVideoDelay ? string.Empty : "\n" + L.T(D3dOnlyTip)));   // why the box above is grey
+            + (chkAuto.Enabled ? string.Empty : "\n" + L.T(D3dOnlyTip)));   // why the box above is grey
 
         var ends = Ui.Row(Ui.Caption(L.T("音声を早める")), Ui.Spring(), Ui.Caption(L.T("音声を遅らせる")));
         var track = new UiSlider
@@ -3032,7 +3033,7 @@ public sealed partial class MainForm : Form, IMessageFilter
         var liveHint = Ui.Hint(L.T("キャプチャーボードやテレビの中の遅れは含みません。目安として使ってください。"));
         var match = Ui.Btn(L.T("目安に合わせる"));
         long matchedTick = 0;
-        var mfHint = Ui.Hint(L.T("音声を早める補正は Direct3D 描画のときに使えます。標準の描画では 0 として扱います。"));
+        var mfHint = Ui.Hint(L.T("音声を早める補正は Direct3D 描画のときに使えます。互換描画では 0 として扱います。"));
 
         var stack = Ui.Stack();
         stack.Add(chkAuto);
@@ -3722,15 +3723,31 @@ public sealed partial class MainForm : Form, IMessageFilter
             EnterFullscreen(userAction: true);
             // The pointer hides and there is no visible way back: say it the first few times. Only here (the user's own
             // F11, double-click or menu), never for a startup restore, PiP or the signal's own switch.
-            if (_settings.FullscreenHintCount < FullscreenHintTimes)
-            {
-                _settings.FullscreenHintCount++;
-                ShowOsd(L.T("Esc で戻る・右クリックでメニュー"), OsdLongMilliseconds);
-            }
+            if (_settings.FullscreenHintCount < FullscreenHintTimes) ShowFullscreenHint();
         }
     }
 
     private const int FullscreenHintTimes = 3;
+
+    private static string FullscreenHint => L.T("Esc で戻る・右クリックでメニュー");
+
+    /// <summary>Shown at once, never queued (it is only true while in fullscreen); a long notice it covers comes back after it.</summary>
+    private void ShowFullscreenHint()
+    {
+        if (_osd.Showing && _osdCurrent is { } current && IsLongOsd(current.Ms)) _osdQueue.Insert(0, current);
+        _settings.FullscreenHintCount++;
+        DisplayOsdItem((FullscreenHint, OsdLongMilliseconds, null));
+    }
+
+    private void DismissFullscreenHint()
+    {
+        _osdQueue.RemoveAll(q => q.Text == FullscreenHint);
+        if (!_osd.Showing || _osdCurrent?.Text != FullscreenHint) return;
+        // Left again before it could be read: that one does not count.
+        if (Environment.TickCount - _osdShownTick < 1500 && _settings.FullscreenHintCount > 0) _settings.FullscreenHintCount--;
+        _osdTimer.Stop();
+        AdvanceOsd();
+    }
 
     /// <param name="userAction">True when this is the user's own decision to
     /// enter fullscreen (F11, double-click, forwarded --fullscreen from a
@@ -3777,6 +3794,7 @@ public sealed partial class MainForm : Form, IMessageFilter
         Log.Info("ExitFullscreen: begin");
         if (userAction) _fullscreenOverridden = false;
         _isFullscreen = false;
+        DismissFullscreenHint();
         _menu.Visible = _savedMenuVisible;
         _status.Visible = _savedStatusVisible;
         FormBorderStyle = FormBorderStyle.Sizable;

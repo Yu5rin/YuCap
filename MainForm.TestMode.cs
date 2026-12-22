@@ -808,7 +808,7 @@ public sealed partial class MainForm
             .Num("Windows", TestProbes.OsDescription())
             .Num(".NET", System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription)
             .Num("言語設定", _testSaved?.Language == "en" ? "English" : "日本語")
-            .Num("元の描画方式", _testSaved?.Renderer == "d3d" ? "Direct3D" : "互換（Media Foundation）"));
+            .Num("元の描画方式", _testSaved?.Renderer == "d3d" ? "Direct3D" : "互換"));
 
         GpuInfo gpu = TestProbes.QueryGpu();
         sec.Items.Add(new TestItem { Name = "GPU", Verdict = Verdict.Info }
@@ -2033,7 +2033,7 @@ public sealed partial class MainForm
         if (_audio.IsRunning) item.Num("音の途切れ（測定中）", latDrops == 0 ? "なし" : $"{latDrops} 回");
         item.Num("音ズレ補正の設定", _settings.AvOffsetMs == 0 ? "なし" : _settings.AvOffsetMs > 0 ? $"音を {_settings.AvOffsetMs} ms 遅らせる" : $"音を {-_settings.AvOffsetMs} ms 早める（映像を遅らせる）");
         if (videoOk && _testSaved is { Renderer: not "d3d" })
-            item.Num("描画方式", "この項目は Direct3D で測りました（普段の設定は互換（Media Foundation）です。Media Foundation では映像の遅れを測れないため）");
+            item.Num("描画方式", "この項目は Direct3D で測りました（普段の設定は互換です。Media Foundation では映像の遅れを測れないため）");
         item.Summary = summary;
         if (latDrops > 0)
         {

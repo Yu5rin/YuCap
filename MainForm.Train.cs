@@ -21,8 +21,8 @@ public sealed partial class MainForm
 
     private const string UserModelTagPrefix = "user:";
 
-    /// <summary>映像 → 自分専用モデル (the right-click menu has the same twice: at its top and under its 映像). The explicit id
-    /// pairs every copy, and so every item under it, with the menu bar's.</summary>
+    /// <summary>映像 → 自分専用モデル (the right-click menu has a copy under its 映像). The explicit id
+    /// pairs the copy, and so every item under it, with the menu bar's.</summary>
     private ToolStripMenuItem BuildTrainSubmenu()
     {
         var m = new ToolStripMenuItem(L.T("自分専用モデル")) { Name = "train" };
