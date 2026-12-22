@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T00:00:00Z",
+  "title": "Design System: YuCap",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "非常灯の青",
+        "canonical": "#4DA3FF"
+      },
+      "back": {
+        "role": "neutral",
+        "displayName": "客席の黒",
+        "canonical": "#1E1E1E"
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "注意の赤",
+        "canonical": "#F1707B"
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "平らな標準ボタン",
+      "html": "<button class=\"ds-btn\">キャンセル</button>",
+      "css": ".ds-btn{background:#2D2D30;color:#E6E6E6;border:1px solid #54545C;border-radius:4px;min-width:88px;height:28px;font:9pt 'Yu Gothic UI',sans-serif}.ds-btn:hover{background:#3A3D41}.ds-btn:active{background:#45494E}.ds-btn:focus-visible{outline:1px dotted #E6E6E6;outline-offset:-4px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主役の操作",
+      "html": "<button class=\"ds-primary\">OK</button>",
+      "css": ".ds-primary{background:#0E639C;color:#fff;border:1px solid #6CB4FF;border-radius:4px;min-width:88px;height:28px;font:9pt 'Yu Gothic UI',sans-serif}.ds-primary:hover{background:#6CB4FF}.ds-primary:active{background:#0B4F7D}.ds-primary:focus-visible{outline:1px dotted #fff;outline-offset:-4px}"
+    },
+    {
+      "name": "Menu Item",
+      "kind": "nav",
+      "refersTo": "menu-item-selected",
+      "description": "メニューの項目",
+      "html": "<div class=\"ds-menu\" tabindex=\"0\">全画面表示</div>",
+      "css": ".ds-menu{background:#252526;color:#E6E6E6;padding:4px 16px;font:9pt 'Yu Gothic UI',sans-serif}.ds-menu:hover,.ds-menu:focus-visible{background:#3A3D41}"
+    }
+  ],
+  "narrative": {
+    "northStar": "映画館の暗がり",
+    "overview": "周りを暗く沈め、光っているのは映像だけにする。ウィンドウ、メニュー、ダイアログは同じ暗い一色の系統で、呼ばれるまで目立たない。青は客席の非常灯のような合図で、選ばれているもの・押せる主役・焦点にだけ使う。\n\n部品は平らで控えめ。影は使わず、面の濃淡と 1px の線で区切る。どの画面も `Ui.Colors` と `UiControls.cs` の部品から作り、窓ごとの独自配色は持たない。",
+    "keyCharacteristics": [
+      "暗い無彩色の面に、青のアクセントを 1 色",
+      "影なし。濃淡と細い線で区切る",
+      "文字は OS の標準フォント。大きさは 3 段階",
+      "余白は 8px / 16px"
+    ],
+    "rules": [
+      {
+        "name": "The 非常灯 Rule",
+        "body": "青は「選ばれている」「主役の操作」「焦点がある」だけに使う。飾りに使わない。",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do 色は `Ui.Colors` から取る。新しい色が要るときはそこに足す。",
+      "Do 部品は `UiControls.cs` のものを使う。",
+      "Do 余白は 8px / 16px にそろえ、DPI に比例させる。",
+      "Do 無効な文字も読める明るさにする。"
+    ],
+    "donts": [
+      "Don't 影やグラデーションで立体感を足さない。",
+      "Don't 青を飾りに使わない。",
+      "Don't 映像の上の部品を大きく・不透明にしない。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "9011f142d6ca2b3e5e35edfc94daccae27ebe800706cb04fdbafdd4d280d69a4"
+  }
+}
