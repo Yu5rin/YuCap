@@ -158,6 +158,9 @@ public sealed class AppSettings
     public int OverlayTextPct { get; set; } = 100;
     public bool CursorAutoHide { get; set; } = true;
     public int CursorHideSeconds { get; set; } = 3;
+
+    /// <summary>How many times the way out of fullscreen has been shown (it stops after a few).</summary>
+    public int FullscreenHintCount { get; set; }
     public bool GlobalHotkeys { get; set; } = true;
     // The Windows recording level we overwrote when capture started, remembered
     // across restarts so "入力レベルを元に戻す" still works after relaunching —

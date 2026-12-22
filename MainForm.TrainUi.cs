@@ -59,7 +59,7 @@ public sealed partial class MainForm
         var arch = Field(L.T("モデルの大きさ"), Ui.Combo(0, L.T("M（標準）"), L.T("L（高画質・GPU 約 1.7 倍）")));
 
         // 採点
-        var loss = Field(L.T("採点（何を重く見て学習するか）"), Ui.Combo(0, L.T("くっきり（edge: 輪郭を強く合わせる）"), L.T("質感重視（texture: ざらつき・模様を保つ）")));
+        var loss = Field(L.T("採点（何を重く見て学習するか）"), Ui.Combo(0, L.T("くっきり（輪郭を優先）"), L.T("質感重視（ざらつき・模様を優先）")));
 
         // 時間
         var minutes = Field(L.T("学習する時間（分）"), Ui.Number(1, 600, Math.Clamp(_settings.TrainMinutes, 1, 600), 96));

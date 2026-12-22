@@ -2527,13 +2527,16 @@ public sealed partial class MainForm : Form, IMessageFilter
     {
         using var dlg = Ui.NewDialog(L.T("優先デバイスの設定"), 380);
 
-        var txt = new TextBox { Text = _settings.DeviceKeyword };
+        // The default is one particular card's name: shown as an empty box ("automatic"), stored as before.
+        bool isDefault = IsDefaultKeyword(_settings.DeviceKeyword);
+        var txt = new TextBox { Text = isDefault ? string.Empty : _settings.DeviceKeyword };
         var grid = Ui.Grid()
             .AddRow(Ui.Caption(L.T("キーワード:")), txt)
-            .AddSpan(Ui.Hint(L.T("デバイス名にこの語を含む機器を起動時に自動選択します。\n（既定: JVA14）")), underField: false);
+            .AddSpan(Ui.Hint(L.T("機器名の一部を入れると、起動時にその機器を選びます。\n空欄なら自動で選びます。")), underField: false);
         Ui.FrameOkCancel(dlg, grid);
         dlg.InitialFocus = txt;
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        if (isDefault && string.IsNullOrWhiteSpace(txt.Text)) return;   // nothing changed: do not re-pick a device
 
         string keyword = string.IsNullOrWhiteSpace(txt.Text) ? "JVA14" : txt.Text.Trim();
         bool keywordChanged = !string.Equals(_settings.DeviceKeyword, keyword, StringComparison.Ordinal);
@@ -3010,7 +3013,8 @@ public sealed partial class MainForm : Form, IMessageFilter
 
         var chkAuto = Ui.Check(L.T("自動で合わせる"), autoBefore);
         chkAuto.Enabled = _video.SupportsVideoDelay || autoBefore;
-        var autoHint = Ui.Hint(L.T("映像と音の遅れの差を測り、少しずつ自動で合わせ続けます。テレビやスピーカーの中の遅れは測れないので、下の微調整で足してください。"));
+        var autoHint = Ui.Hint(L.T("映像と音の遅れの差を測り、少しずつ自動で合わせ続けます。テレビやスピーカーの中の遅れは測れないので、下の微調整で足してください。")
+            + (_video.SupportsVideoDelay ? string.Empty : "\n" + L.T(D3dOnlyTip)));   // why the box above is grey
 
         var ends = Ui.Row(Ui.Caption(L.T("音声を早める")), Ui.Spring(), Ui.Caption(L.T("音声を遅らせる")));
         var track = new UiSlider
@@ -3492,7 +3496,7 @@ public sealed partial class MainForm : Form, IMessageFilter
     }
 
     private static string RendererName(string renderer) =>
-        renderer == "d3d" ? "Direct3D" : L.T("互換（Media Foundation）");
+        renderer == "d3d" ? "Direct3D" : L.T("互換");
 
     /// <summary>
     /// Replace the engine with the one for <paramref name="renderer"/> and restart the
@@ -3713,8 +3717,20 @@ public sealed partial class MainForm : Form, IMessageFilter
         // F11 / double-click: a deliberate user action, so a --fullscreen
         // launch override no longer applies once the user has touched it.
         if (_isFullscreen) ExitFullscreen(userAction: true);
-        else EnterFullscreen(userAction: true);
+        else
+        {
+            EnterFullscreen(userAction: true);
+            // The pointer hides and there is no visible way back: say it the first few times. Only here (the user's own
+            // F11, double-click or menu), never for a startup restore, PiP or the signal's own switch.
+            if (_settings.FullscreenHintCount < FullscreenHintTimes)
+            {
+                _settings.FullscreenHintCount++;
+                ShowOsd(L.T("Esc で戻る・右クリックでメニュー"), OsdLongMilliseconds);
+            }
+        }
     }
+
+    private const int FullscreenHintTimes = 3;
 
     /// <param name="userAction">True when this is the user's own decision to
     /// enter fullscreen (F11, double-click, forwarded --fullscreen from a
@@ -4959,7 +4975,7 @@ public sealed partial class MainForm : Form, IMessageFilter
     private void UpdateInfo()
     {
         if (_info.Mode == InfoMode.Fps) { UpdateFpsInfo(); return; }
-        string renderer = _video.SupportsScalingQuality ? "Direct3D" : L.T("互換（Media Foundation）");
+        string renderer = _video.SupportsScalingQuality ? "Direct3D" : L.T("互換");
         string input = _video.CurrentMode is { } m ? ModeLabel(m) : "—";
         string fps = _video.Stats is { } st
             ? L.F("入力 {0:0} / 表示 {1:0} / 欠落 {2}", st.InputFps, st.PresentedFps, st.DroppedFrames) + GameFpsNote()

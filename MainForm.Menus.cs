@@ -67,6 +67,13 @@ public sealed partial class MainForm
     private ToolStripMenuItem MakeFullscreenItem() => _miFullscreen =
         new ToolStripMenuItem(L.T("全画面表示"), null, (_, _) => ToggleFullscreen()) { Name = "fullscreen", ShortcutKeyDisplayString = "F11" };
 
+    private ToolStripMenuItem MakeD3dSwitchItem() => _miD3dSwitch =
+        new ToolStripMenuItem(L.T("Direct3D 描画に切り替える（グレーの項目が使えます）"), null, (_, _) => SwitchRenderer("d3d"))
+        {
+            Name = "d3dswitch",
+            ToolTipText = L.T("今は互換描画のため、グレーの項目は使えません。Direct3D 描画に切り替えると、高画質の拡大・フレーム補間・HDR などが使えるようになります。"),
+        };
+
     private ToolStripMenuItem MakeFreezeItem() => _miFreeze =
         new ToolStripMenuItem(L.T("一時停止 / 再開"), null, (_, _) => ToggleFreeze()) { Name = "freeze", ShortcutKeyDisplayString = "Space" };
 
@@ -151,14 +158,9 @@ public sealed partial class MainForm
         var video = TopMenu(IdVideo, L.T("映像(&V)"));
         video.DropDownOpening += (_, _) => UpdateChecks();
         // Shown only on the compatibility renderer, where most of this menu is grey: the reason and the cure in one click.
-        _miD3dSwitch = new ToolStripMenuItem(L.T("Direct3D 描画に切り替える（高画質・補間・HDR が使えます）"), null, (_, _) => SwitchRenderer("d3d"))
-        {
-            Name = "d3dswitch",
-            ToolTipText = L.T("今は互換（Media Foundation）描画のため、グレーの項目は使えません。Direct3D 描画に切り替えると使えるようになります。"),
-        };
         _miAdjust = new ToolStripMenuItem(L.T("映像の調整..."), null, (_, _) => ShowAdjustmentsDialog());
         _miCrop = new ToolStripMenuItem(L.T("黒い縁の切り取り..."), null, (_, _) => ShowCropDialog());
-        video.DropDownItems.Add(_miD3dSwitch);
+        video.DropDownItems.Add(MakeD3dSwitchItem());
         video.DropDownItems.Add(MakeFreezeItem());
         video.DropDownItems.Add(new ToolStripSeparator());
         video.DropDownItems.Add(BuildStyleSubmenu());
@@ -319,7 +321,7 @@ public sealed partial class MainForm
             Tag = "d3d",
             ToolTipText = L.T("高画質の拡大・フレーム補間・HDR・映像の調整など、すべての機能が使えます。"),
         });
-        var mf = Radio(new ToolStripMenuItem(L.T("互換（Media Foundation）"), null, (_, _) => SwitchRenderer("mf"))
+        var mf = Radio(new ToolStripMenuItem(L.T("互換"), null, (_, _) => SwitchRenderer("mf"))
         {
             Tag = "mf",
             ToolTipText = L.T("Windows の標準の仕組みで表示します。Direct3D 描画がうまく動かないときに使います。拡大の画質などの機能は使えません。"),
@@ -622,9 +624,9 @@ public sealed partial class MainForm
         _cmiProfiles.DropDownOpening += (_, _) => UpdateProfileMenu();
         UpdateProfileMenu();
         _ctx.Items.Add(_cmiProfiles);
+        _ctx.Items.Add(MakeD3dSwitchItem());   // compatibility renderer only: the way out of the two grey menus below
         _ctx.Items.Add(BuildStyleSubmenu());
         _ctx.Items.Add(BuildQualitySubmenu());
-        _ctx.Items.Add(BuildTrainSubmenu());
         _ctx.Items.Add(BuildInfoModeSubmenu());
         _ctx.Items.Add(new ToolStripSeparator());
         foreach (ToolStripMenuItem sub in BuildBarMenus(forContext: true))

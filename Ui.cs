@@ -119,13 +119,20 @@ internal static partial class Ui
             // ToolStripMenuItem — WinForms routes both through this same
             // event, so dimming disabled items here is enough; no separate
             // hook is needed for the shortcut column.
-            e.TextColor = e.Item.Enabled ? Colors.Text : Colors.SubText;
+            if (!e.Item.Enabled)
+            {
+                // The base renderer ignores TextColor for a disabled item and draws the system's GrayText, which is
+                // hard to read on the dark surface (about 2.9:1), so disabled text is drawn here.
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, Colors.SubText, e.TextFormat);
+                return;
+            }
+            e.TextColor = Colors.Text;
             base.OnRenderItemText(e);
         }
 
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
-            e.ArrowColor = Colors.Text;
+            e.ArrowColor = e.Item == null || e.Item.Enabled ? Colors.Text : Colors.SubText;
             base.OnRenderArrow(e);
         }
 
