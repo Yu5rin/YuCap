@@ -243,7 +243,7 @@ internal static class L
         ["映像の動きと音が合う位置にしてください。手をたたく動画などで合わせると分かりやすいです。"] =
             "Set it where the motion on screen and the sound line up. A video of hands clapping makes it easy to judge.",
         ["音声を早める補正は Direct3D 描画のときに使えます。互換描画では 0 として扱います。"] =
-            "Playing the audio earlier needs Direct3D rendering. With the standard renderer this is treated as 0.",
+            "Playing the audio earlier needs Direct3D rendering. With the compatibility renderer this is treated as 0.",
         ["入力 {0:0}fps / 表示 {1:0}fps / 欠落 {2}"] = "In {0:0}fps / shown {1:0}fps / dropped {2}",
         ["ウィンドウの縦横比を映像に合わせる"] = "Lock window to video aspect ratio",
         ["回転・反転"] = "Rotate / flip",

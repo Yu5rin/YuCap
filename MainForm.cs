@@ -3794,7 +3794,6 @@ public sealed partial class MainForm : Form, IMessageFilter
         Log.Info("ExitFullscreen: begin");
         if (userAction) _fullscreenOverridden = false;
         _isFullscreen = false;
-        DismissFullscreenHint();
         _menu.Visible = _savedMenuVisible;
         _status.Visible = _savedStatusVisible;
         FormBorderStyle = FormBorderStyle.Sizable;
@@ -3812,6 +3811,7 @@ public sealed partial class MainForm : Form, IMessageFilter
         _menu.Invalidate(true);
         Refresh();
         LayoutCanvas(ModeChangeSettleMs);
+        DismissFullscreenHint();   // after the layout: the notice that follows is wrapped to the window's width
         Log.Info("ExitFullscreen: done (video rect deferred)");
     }
 
